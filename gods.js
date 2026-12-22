@@ -34,7 +34,7 @@ const boltPts=(L,w)=>[[0,-L],[w,-L*.28],[w*.25,-L*.2],[w*.95,L*.3],[w*.3,L*.36],
 function drawBolt(g,x,y,rot,L,w,col,hi){g.save();g.translate(x,y);g.rotate(rot);g.lineJoin='round';poly(g,boltPts(L,w));g.strokeStyle='#17110f';g.lineWidth=w*.5;g.stroke();g.fillStyle=col;g.fill();poly(g,boltPts(L*.72,w*.42));g.fillStyle=hi;g.fill();g.restore()}
 
 function drawGod(g,c){const q=c.god;if(!q||q.rise<=0||q.fade<=0)return;const G0=GODS[c.a.def.god],{col,hi,deep}=G0,id=c.a.def.god,T=c.t;
- glow(g,godX(c),-330+(1-q.rise)*760,640,col,.6*q.fade);
+ if(!c.small)glow(g,godX(c),-330+(1-q.rise)*760,640,col,.6*q.fade);
  g.save();g.translate(godX(c),(1-q.rise)*760+Math.sin(T*2.4)*5);g.scale(c.s,1);g.globalAlpha=q.fade;g.lineJoin=g.lineCap='round';
  if(id==='serpent'||id==='thunderbird'){(id==='serpent'?drawGreatSerpent:drawGreatBird)(g,c,G0,T);g.restore();g.globalAlpha=1;return}
  const F=godArm(q.f,1),B=godArm(q.b,-1),br=Math.sin(T*3)*3;

@@ -1,13 +1,13 @@
 // Cinematic ultimates. Each champion calls up a god. Timelines are beats (seconds) plus per-frame staging and two drawing layers.
-function startCine(a,d){a.trail=[];d.trail=[];a.spin=d.spin=0;G.shots=[];
- const c={a,d,t:0,n:0,x:clamp(d.x,-640,640),s:a.f,U:ULTS[a.def.id],lines:[],cam:null,dark:0,god:{rise:0,fade:1,f:[60,120],b:[-40,-10]}};G.cine=c;d.taken=Math.max(1,d.taken);a.comboT=400;d.st='cine';a.st='cine';d.net=d.ice=d.chill=0;stop(0);sfx('boom');sfx('ready')}
+function startCine(a,d){if(!a.def.isGod)a.form(true);a.hid=d.hid=0;a.trail=[];d.trail=[];a.spin=d.spin=0;G.shots=[];
+ const c={a,d,t:0,n:0,x:clamp(d.x,-640,640),s:a.f,U:ULTS[a.def.god],lines:[],cam:null,dark:0,god:{rise:0,fade:1,f:[60,120],b:[-40,-10]}};G.cine=c;d.taken=Math.max(1,d.taken);a.comboT=400;d.st='cine';a.st='cine';d.net=d.ice=d.chill=0;stop(0);sfx('boom');sfx('ready')}
 function cineHit(c,dmg,x,y,big){const {a,d}=c,v=dmg*a.def.pow*(a.awake?1.15:1);d.hp=Math.max(0,d.hp-v);a.combo++;a.comboDmg+=v;d.flash=4;fx.hit(x,y,c.s,a.def,big);shake(big?20:6);sfx(big?'boom':'hit')}
 function stepCine(){const c=G.cine,{a,d,U}=c;c.t+=1/60;const t=c.t;for(const f of[a,d])if(f.flash>0)f.flash--;
  if(t<1){a.x=c.x-c.s*150;a.y=0;d.x=c.x;d.y=0;a.f=c.s;d.f=-c.s;a.aim(P[U.intro],.25);d.aim(P.hit,.3);c.dark=Math.min(1,t*6);c.cam={x:a.x+c.s*20,y:-88,z:2.6-.25*t};return}
  while(U.beats[c.n]&&t>=U.beats[c.n][0])U.beats[c.n++][1](c);
  c.cam={x:c.x-c.s*120,y:-290,z:.74};U.stage(c,t);
  const over=t-U.hit;c.dark=over<0?1:Math.max(0,1-over*1.1);if(over>.45)c.god.fade=Math.max(0,1-(over-.45)*2);if(over>.6)c.cam={x:c.x-c.s*40,y:-190,z:1};
- if(t>=U.end){G.cine=null;a.hide=d.hide=false;a.st='free';a.y=Math.min(0,a.y);a.vx=0;a.vy=0;a.inv=30;a.spin=0;if(d.hp<=0&&d.def.undying&&!d.saved){d.saved=true;d.hp=110;fx.text(d.x,d.y-160,'Not yet')}d.vx=c.s*3;d.vy=0;d.spin=0;
+ if(t>=U.end){G.cine=null;if(!a.awake)a.form(false);a.hide=d.hide=false;a.st='free';a.y=Math.min(0,a.y);a.vx=0;a.vy=0;a.inv=30;a.spin=0;if(d.hp<=0&&d.def.undying&&!d.saved){d.saved=true;d.hp=110;fx.text(d.x,d.y-160,'Not yet')}d.vx=c.s*3;d.vy=0;d.spin=0;
   if(d.hp<=0&&d.def.undying&&!d.saved){d.saved=true;d.hp=110;fx.text(d.x,d.y-160,'Not yet')}
   if(d.hp<=0&&G.mode!=='train')knockout(a,d);else{d.hp=Math.max(1,d.hp);d.set(d.y<0?'fly':'down');d.stun=30}d.inv=30}}
 const rep=(from,to,every,fn)=>{const r=[];for(let t=from,i=0;t<to;t+=every,i++)r.push([t,c=>fn(c,i)]);return r};
