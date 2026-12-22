@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Inkstorm Pantheon</title>
+<meta name="claude:search" content="Inkstorm Pantheon is a stick-figure arena fighting game of world mythologies, played in the browser. Choose one of twenty-two gods and spirits, including Zeus, Kali, Marduk, Anubis, Odin, Sol Invictus, Sun Wukong, Inti, Tezcatlipoca, Thunderbird, Sedna, Ishtar, Shango, Shiva, Ram, Hanuman, Cernunnos, Thor, Mami Wata and Poseidon, each with their own archetype and move set, and fight the computer, a friend on the same keyboard, or a training dummy. It has chained combos, air juggles, dashes, vanish counters, awakenings and cinematic ultimates that summon giant gods, across seventeen arenas from around the world. Similar to a 2D versus fighter or anime ninja brawler.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Alegreya+Sans:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#17110f;--plum:#5a2c1c;--pale:#fff1ec;--hot:#ff9a3d;--sun:#fff6d8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#f08f55;color:var(--pale);font:700 16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:900;line-height:1.05;margin:0}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="Fighting arena"></canvas>
+
+<style>
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto}
+#menu header{padding:clamp(16px,4vh,40px) clamp(16px,4vw,56px)}
+#menu h1{font-size:clamp(40px,8vw,84px);color:var(--ink);-webkit-text-stroke:10px var(--pale);paint-order:stroke fill}
+#panel{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='22'%3E%3Cpath d='M0 19h25V3H7v10h10V8' fill='none' stroke='%23ff9a3d' stroke-width='3'/%3E%3C/svg%3E");background:var(--m) 0 4px/28px 22px repeat-x,var(--ink);padding:38px clamp(16px,4vw,56px) 20px}
+#row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.9fr);gap:16px 28px;max-width:1240px;margin:auto}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:6px;font-size:15px;color:#e8c39c}
+.pick{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.pick button{background:var(--plum);padding:3px 2px 4px;font-size:14px;line-height:1.2;transition:background .15s}
+.pick canvas{display:block;width:100%;height:46px}
+.pick button[aria-pressed=true]{background:var(--k);color:var(--ink)}
+.pick .rnd{font:900 26px Cinzel,Georgia,serif}.nm{margin:8px 0 0;font-size:18px;line-height:1.2}.nm span{color:#e8c39c;font-size:14px}.info{margin:3px 0 0;font-size:14px;font-weight:500;min-height:4.3em}
+.seg{display:flex;gap:4px;margin-bottom:8px}.seg button{flex:1;background:var(--plum);font-size:14px;padding:0 6px}
+.seg button[aria-pressed=true]{background:var(--pale);color:var(--ink)}
+.go{width:100%;background:var(--hot);color:#17110f;font:900 24px Cinzel,Georgia,serif;min-height:56px}
+.go:hover{background:var(--sun)}
+.sub{width:100%;background:none;text-decoration:underline;font-size:15px}
+@media(max-width:1000px){#row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}.pick button{font-size:13px}#row>div{grid-column:1/-1}.pick canvas{height:46px}}
+@media(max-width:560px){#row{grid-template-columns:minmax(0,1fr)}.info{min-height:0}}
+</style>
+<main id="menu">
+ <header><h1>Inkstorm<br>Pantheon</h1></header>
+ <section id="panel"><div id="row">
+  <fieldset><legend id="l1">Your fighter</legend><div class="pick" id="p1"></div><p class="nm" id="n1"></p><p class="info" id="i1"></p></fieldset>
+  <fieldset><legend id="l2">Rival</legend><div class="pick" id="p2"></div><p class="nm" id="n2"></p><p class="info" id="i2"></p></fieldset>
+  <div>
+   <div class="seg" id="mode"><button data-v="cpu">Vs computer</button><button data-v="duo">2 players</button><button data-v="train">Training</button></div>
+   <div class="seg" id="lvl"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button></div>
+   <button class="go" id="go">Fight</button>
+   <button class="sub" id="how">Controls and moves</button>
+  </div>
+ </div></section>
+</main>
+
+<style>
+.dlg{position:fixed;inset:0;background:#17110fe6;display:grid;place-items:center;overflow:auto;padding:16px}
+.dlg>div{width:min(760px,100%)}
+.dlg h2{font-size:clamp(32px,6vw,48px);margin-bottom:14px}
+.keys{width:100%;border-collapse:collapse;font-size:15px}
+.keys th{text-align:left;color:#e8c39c;font-weight:700;padding:4px 10px 4px 0}.keys td{padding:4px 10px 4px 0;border-top:1px solid #7a4a30;vertical-align:top}
+.tips{margin:14px 0;padding-left:20px;font-weight:500;font-size:15px}.tips b{color:var(--sun)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.btns button{flex:1 1 150px;background:var(--plum);padding:0 14px}.btns .main{background:var(--hot);color:var(--ink)}
+#end{background:none;place-items:end center;padding-bottom:12vh}#end>div{background:var(--ink);padding:20px 24px;width:min(520px,100%)}#end h2{margin:0}
+</style>
+<div class="dlg" id="pause" hidden role="dialog" aria-modal="true" aria-labelledby="ph"><div>
+ <h2 id="ph">Controls and moves</h2>
+ <table class="keys"><thead><tr><th>Action</th><th>Solo</th><th>2P: left</th><th>2P: right</th><th>Gamepad</th></tr></thead><tbody id="kt"></tbody></table>
+ <ul class="tips">
+  <li><b>Combos:</b> keep tapping Strike; each god has their own chain, from 3 to 7 hits. Hold up + Strike launches, then keep striking in the air.</li>
+  <li><b>Throw and Art:</b> different for every god. The menu says what they do.</li>
+  <li><b>Guard crush:</b> hold guard + Strike beats a blocking rival.</li>
+  <li><b>Zeus:</b> Throw a thunderbolt, then Throw again to teleport to it, even once it is stuck in the ground. If it hits, tap Dash to appear behind the marked rival.</li>
+  <li><b>Chase:</b> after a heavy hit sends the rival flying, tap Dash to catch them and keep the combo going (8 ki, once per combo).</li>
+  <li><b>Parry:</b> press guard just before a hit lands to stagger the attacker and gain ki.</li>
+  <li><b>Vanish:</b> tap Dash while being hit to slip behind the attacker. Costs one of three pips.</li>
+  <li><b>Combo cancel:</b> Dash after a landed hit to keep the pressure on (8 ki).</li>
+  <li><b>Ultimate:</b> needs 75 ki and must land clean. Best straight out of a combo.</li>
+  <li><b>Awaken:</b> below 40% health, hold Charge for a second. Once per round.</li>
+ </ul>
+ <div class="btns"><button class="main" id="resume">Resume</button><button id="snd">Sound: on</button><button id="quit">Back to menu</button></div>
+</div></div>
+<div class="dlg" id="end" hidden role="dialog" aria-labelledby="eh"><div><h2 id="eh"></h2><div class="btns"><button class="main" id="again">Rematch</button><button id="tomenu">Change fighters</button></div></div></div>
+
+<style>
+#touch{position:fixed;inset:auto 0 0;display:flex;justify-content:space-between;align-items:end;padding:10px;pointer-events:none;user-select:none;-webkit-user-select:none}
+#touch div{display:grid;grid-template-columns:repeat(3,58px);gap:5px}
+#touch button{pointer-events:auto;height:54px;background:#17110fb0;font-size:13px;padding:0;touch-action:none}
+#pz{position:fixed;top:0;left:50%;transform:translate(-50%,84px);background:#17110fb0;padding:0 14px;font-size:14px;min-height:36px}
+</style>
+<div id="touch" hidden><div><i></i><button data-k="u">Jump</button><i></i><button data-k="l">Left</button><button data-k="d">Guard</button><button data-k="r">Right</button></div>
+<div><button data-k="charge">Charge</button><button data-k="ult">Ultimate</button><button data-k="art">Art</button><button data-k="dash">Dash</button><button data-k="strike">Strike</button><button data-k="throw">Throw</button></div></div>
+<button id="pz" hidden>Pause</button>
+
+<script src="poses.js"></script>
+<script src="fighters.js"></script>
+<script src="roster.js"></script>
+<script src="gods.js"></script>
+<script src="ultimates.js"></script>
+<script src="render.js"></script>
+<script src="game.js"></script>
+</body></html>
