@@ -1,17 +1,47 @@
-# Inkstorm Pantheon: heroes test
+# Pantheon
 
-A small test of the new design: nine mortal heroes who awaken into gods. It is separate from the main game.
+A stick-figure fighting game set in the Bronze Age Near East. Six mortal heroes awaken into giant gods. This is a trial version.
 
-Open `index.html` in Chrome. No install and no build step.
+**Play it:** open `index.html` in Chrome. There is nothing to install or build. Keyboard, gamepad and touch all work, and two people can share one keyboard.
+
+| Hero | From | Class | Awakens into |
+|---|---|---|---|
+| Ramesses II | Egypt | Striker | Anubis |
+| Gilgamesh | Sumer | Titan | Shamash |
+| Tukulti-Ninurta | Assyria | Caster | Ninurta |
+| Hupasiya | Hittite Anatolia | Trickster | Tarhunna |
+| Hammurabi | Babylon | Arbiter | Marduk |
+| Baal | Canaan | Special | Baal Unbound |
+
+The controls are in the game under **Controls and moves**.
+
+## Put it on a website
+
+Turn on GitHub Pages (Settings, Pages, Deploy from a branch, `main`, `/ (root)`), then either link to the page:
+
+```html
+<a href="https://cjgholley.github.io/pantheon/">Play Pantheon</a>
+```
+
+or show the game inside another page:
+
+```html
+<iframe src="https://cjgholley.github.io/pantheon/" title="Pantheon" allow="gamepad; fullscreen; autoplay" style="width:100%;height:min(90vh,760px);border:0"></iframe>
+```
+
+## Files
 
 | File | What it holds |
 |---|---|
-| `heroes.js` | The four classes and nine heroes. Start here to change speed, power, moves or colours |
-| `awakening.js` | The giant around the hero, new gods, looks, weapons, ultimates and arenas |
+| `heroes.js` | The classes and every hero. Start here to change speed, power, moves or colours |
 | `fighters.js` | Combat rules, every Throw and Art, the computer opponent |
 | `poses.js` | Poses and strike templates |
-| `gods.js`, `ultimates.js` | Gods and ultimates from the main game |
+| `neareast.js` | The heroes' own moves, helpers and held attacks |
+| `awakening.js`, `newcomers.js`, `gods.js` | Gods, looks, weapons and arenas |
+| `ultimates.js`, `epics.js` | The ultimates, told in scenes |
+| `armor.js` | The armor bar, and every hero's kilt, belt, shoulder cap and arm bands |
+| `aether.js` | The gods' shimmer |
 | `render.js` | Drawing, effects, health bars |
 | `game.js` | Rounds, controls, sound, menus |
 
-To change awakening, edit `AWAKEN` (health needed, out of 1000) and `AWAKE_FOR` (length, 60 = one second) near the top of `fighters.js`.
+`AWAKEN` and `AWAKE_FOR` near the top of `fighters.js` set how easy it is to awaken and how long it lasts (60 = one second).

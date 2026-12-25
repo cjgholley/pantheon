@@ -36,7 +36,7 @@ function drawBolt(g,x,y,rot,L,w,col,hi){g.save();g.translate(x,y);g.rotate(rot);
 function drawGod(g,c){const q=c.god;if(!q||q.rise<=0||q.fade<=0)return;const G0=GODS[c.a.def.god],{col,hi,deep}=G0,id=c.a.def.god,T=c.t;
  if(!c.small)glow(g,godX(c),-330+(1-q.rise)*760,640,col,.6*q.fade);
  g.save();g.translate(godX(c),(1-q.rise)*760+Math.sin(T*2.4)*5);g.scale(c.s,1);g.globalAlpha=q.fade;g.lineJoin=g.lineCap='round';
- if(id==='serpent'||id==='thunderbird'){(id==='serpent'?drawGreatSerpent:drawGreatBird)(g,c,G0,T);g.restore();g.globalAlpha=1;return}
+ if(id==='serpent'||id==='thunderbird'||id==='dragon'){(id==='serpent'?drawGreatSerpent:id==='dragon'?drawDragon:drawGreatBird)(g,c,G0,T);g.restore();g.globalAlpha=1;return}
  const F=godArm(q.f,1),B=godArm(q.b,-1),br=Math.sin(T*3)*3;
  const line=(pts,w,cl)=>{g.strokeStyle=cl;g.lineWidth=w;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()};
  const arm=(A,o)=>{const cl=o?col:deep,e=o?12:0;line([A[0],A[1]],70+e,cl);line([A[1],A[2]],52+e,cl);g.fillStyle=cl;g.beginPath();g.arc(...A[2],33+e/2,0,TAU);g.fill()};
@@ -207,7 +207,7 @@ const BIG={
 };
 function drawMjolnir(g,k,col){g.save();g.scale(k,k);g.lineJoin=g.lineCap='round';pole(g,70,-130,24,'#7a4a24');g.fillStyle='#9fb0c4';g.strokeStyle=INK;g.lineWidth=9;poly(g,[[-128,-250],[128,-250],[146,-220],[146,-160],[128,-130],[-128,-130],[-146,-160],[-146,-220]]);g.fill();g.stroke();g.fillStyle=GOLD;for(const s of[-1,1])g.fillRect(s*100-10,-246,20,112);g.strokeStyle=col;g.lineWidth=7;g.beginPath();g.moveTo(-30,-190);g.lineTo(0,-225);g.lineTo(30,-190);g.lineTo(0,-155);g.closePath();g.moveTo(-60,-190);g.lineTo(60,-190);g.stroke();g.restore()}
 // four-legged beasts: stag, boar, lion, wolf
-function drawBeast(g,x,y,dir,k,ph,kind,rim){g.save();g.translate(x,y-Math.abs(Math.sin(ph))*9*k);g.scale(dir*k,k);g.lineJoin=g.lineCap='round';const c={stag:'#8a5a34',boar:'#3a2c26',lion:'#e0a53a',wolf:'#5d6a7c'}[kind],q=Math.sin(ph),H=kind==='stag'?64:kind==='boar'?44:54;
+function drawBeast(g,x,y,dir,k,ph,kind,rim){g.save();g.translate(x,y-Math.abs(Math.sin(ph))*9*k);g.scale(dir*k,k);g.lineJoin=g.lineCap='round';const c={stag:'#8a5a34',boar:'#3a2c26',lion:'#e0a53a',wolf:'#5d6a7c',bear:'#5a3a26',hound:'#cbb591',hound2:'#6b4a33'}[kind],q=Math.sin(ph),H=kind==='stag'?64:kind==='boar'?44:54;
  for(const[w,C]of[[9,rim],[0,c]]){g.strokeStyle=g.fillStyle=C;g.lineWidth=(kind==='boar'?10:8)+w;g.beginPath();for(const[X,a]of[[-38,q],[-30,-q],[26,-q],[34,q]]){g.moveTo(X,-H+6);g.lineTo(X+a*16,-H*.45);g.lineTo(X+a*26,-2)}g.moveTo(-46,-H);g.quadraticCurveTo(-64,-H-(kind==='lion'?26:4),-74,-H+16);g.stroke();g.lineWidth=w;
   g.beginPath();g.moveTo(-50,-H-8);g.quadraticCurveTo(-6,-H-(kind==='boar'?44:20),34,-H-14);if(kind==='stag'){g.lineTo(48,-H-46);g.lineTo(60,-H-54);g.lineTo(84,-H-40);g.lineTo(80,-H-30);g.lineTo(58,-H-30);g.lineTo(46,-H+10)}else if(kind==='boar'){g.lineTo(58,-H-10);g.lineTo(86,-H+14);g.lineTo(84,-H+24);g.lineTo(44,-H+24)}else{g.lineTo(50,-H-30);g.lineTo(66,-H-26);g.lineTo(86,-H-12);g.lineTo(82,-H-2);g.lineTo(46,-H+14)}g.quadraticCurveTo(0,-H+28,-46,-H+14);g.closePath();g.fill();if(w)g.stroke();
   if(kind==='lion'){g.fillStyle=w?rim:'#9a4a1c';g.beginPath();for(let i=0;i<=16;i++){const a=i*TAU/16,z=(i%2?27:21)+w*.4;g.lineTo(46+Math.cos(a)*z,-H-14+Math.sin(a)*z)}g.fill();if(!w){g.fillStyle=c;poly(g,[[42,-H-26],[62,-H-28],[86,-H-12],[82,-H-2],[48,-H]]);g.fill()}}

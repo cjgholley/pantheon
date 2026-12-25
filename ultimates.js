@@ -1,7 +1,7 @@
 // Cinematic ultimates. Each champion calls up a god. Timelines are beats (seconds) plus per-frame staging and two drawing layers.
 function startCine(a,d){if(!a.def.isGod)a.form(true);a.hid=d.hid=0;a.trail=[];d.trail=[];a.spin=d.spin=0;G.shots=[];
- const c={a,d,t:0,n:0,x:clamp(d.x,-640,640),s:a.f,U:ULTS[a.def.god],lines:[],cam:null,dark:0,god:{rise:0,fade:1,f:[60,120],b:[-40,-10]}};G.cine=c;d.taken=Math.max(1,d.taken);a.comboT=400;d.st='cine';a.st='cine';d.net=d.ice=d.chill=0;stop(0);sfx('boom');sfx('ready')}
-function cineHit(c,dmg,x,y,big){const {a,d}=c,v=dmg*a.def.pow*(a.awake?1.15:1);d.hp=Math.max(0,d.hp-v);a.combo++;a.comboDmg+=v;d.flash=4;fx.hit(x,y,c.s,a.def,big);shake(big?20:6);sfx(big?'boom':'hit')}
+ const c={a,d,t:0,n:0,x:clamp(d.x,-640,640),s:a.f,U:ULTS[a.def.ultKey||a.def.god],lines:[],cam:null,dark:0,god:{rise:0,fade:1,f:[60,120],b:[-40,-10]}};G.cine=c;d.taken=Math.max(1,d.taken);a.comboT=400;d.st='cine';a.st='cine';d.net=d.ice=d.chill=0;stop(0);sfx('boom');sfx('ready')}
+function cineHit(c,dmg,x,y,big){const {a,d}=c,v=dmg*a.def.pow*(a.awake?1.15:1)*(c.U.k||1);wound(d,v);a.combo++;a.comboDmg+=v;d.flash=4;fx.hit(x,y,c.s,a.def,big);shake(big?20:6);sfx(big?'boom':'hit')}
 function stepCine(){const c=G.cine,{a,d,U}=c;c.t+=1/60;const t=c.t;for(const f of[a,d])if(f.flash>0)f.flash--;
  if(t<1){a.x=c.x-c.s*150;a.y=0;d.x=c.x;d.y=0;a.f=c.s;d.f=-c.s;a.aim(P[U.intro],.25);d.aim(P.hit,.3);c.dark=Math.min(1,t*6);c.cam={x:a.x+c.s*20,y:-88,z:2.6-.25*t};return}
  while(U.beats[c.n]&&t>=U.beats[c.n][0])U.beats[c.n++][1](c);

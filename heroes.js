@@ -1,44 +1,43 @@
 // The heroes. Class sets the strike rhythm; the hero adds a weapon, a Throw, an Art and one twist;
 // `god` is what changes when they awaken: new name, colours, Throw, Art and longer reach.
-// Traits read by fighters.js: armor, rage, charged, judge, sunrise, archer, chill, warp, airdash, maxPips, reach
+// Traits read by fighters.js: armor, rage, charged, judge, sunrise, archer, chill, warp, airdash, maxPips, reach, outwit, spearman, auto, wheels, vary, wrestle, troops, captor, undying, owl
 const CLASSES={
  Striker:{tempo:.9,spd:1.13,pow:.92,chain:['slash','chop','rise','slash','back','Fchop'],launch:['Lfist',{r:94}],crush:'Cchop',rush:'Rclaw',air:['Ac','Aj','Ac','Zchop']},
  Titan:{tempo:1.05,spd:.93,pow:.92,armor:true,chain:['maul','hammer',['Fcleave',{dmg:66}]],launch:['Lfist',{dmg:42,r:98}],crush:['Cchop',{dmg:62}],rush:['Rbutt',{dmg:42}],air:['Aj',['Zchop',{dmg:58}]]},
  Caster:{tempo:.98,spd:.98,pow:1,chain:[['thrust',{r:122}],['wing',{r:108}],'low',['Fwing',{kb:[19,-8],r:124}]],launch:['Lwing',{r:98}],crush:['Cpalm',{r:112}],rush:'Rslide',air:['Aw','At','Zaxe']},
  Trickster:{tempo:.94,spd:1.09,pow:.96,chain:['jab','slash','low','spin','Fspin'],launch:'Lhand',crush:'Clow',rush:'Rkick',air:['Aj','As','Zaxe']},
+ // sets a rule on the fight. Each hero brings a different rule; when it pays off, call mark(f) and all their hits grow stronger
+ Arbiter:{marks:.07,tempo:1,spd:1.02,pow:1,chain:[['thrust',{r:112}],'back','maul',['Fcleave',{dmg:60,kb:[16,-11]}]],launch:['Lfist',{r:100}],crush:['Cpalm',{r:108}],rush:'Rthrust',air:['Aj','At','Zchop']},
+ // outside the other classes, and meant to be too strong
+ Special:{tempo:.95,spd:1.1,pow:1,armor:true,chain:['slash','maul','slash','hammer','spin',['Fcleave',{dmg:80}]],launch:['Lfist',{dmg:42,r:104}],crush:['Cchop',{dmg:66}],rush:['Rbutt',{dmg:46}],air:['Aj','As','Aj',['Zchop',{dmg:62}]]},
 };
 const F=[
- {id:'draupadi',pow:0.92,name:'Draupadi',cls:'Striker',region:'Southern India',realm:'Granite',col:'#ff4fa0',hi:'#ffe0ee',gear:'draupadi',weapon:'chakrams',rage:.35,thr:'toss',
-  twist:'Hits harder as her health drops.',throwInfo:'a chakram that returns',artInfo:'a cutting rush',
-  god:{id:'kali',god:'kali',name:'Kali',ult:'Dance of Kali',col:'#ff3d6e',hi:'#ffd0dc',throwInfo:'three returning blades',artInfo:'a whirl of swords'}},
- {id:'beowulf',pow:0.81,name:'Beowulf',cls:'Titan',region:'Northern Europe',realm:'Norse',col:'#d98a3a',hi:'#ffe6c2',size:1.07,gear:'beowulf',weapon:'longsword',charged:true,thr:['toss',{dur:32,rel:12,c:26}],
-  twist:'Every fifth hit calls lightning.',throwInfo:'a heavy spinning sword',artInfo:'a crushing grab that ignores guard',
-  god:{id:'thor',god:'thor',name:'Thor',ult:'Fall of Mjolnir',col:'#4fc3ff',hi:'#f2fbff',thr:['toss',{dur:28,rel:9}],throwInfo:'a hammer that hits going out and coming back',artInfo:'a lightning slam that ignores guard'}},
- {id:'gilgamesh',pow:0.76,name:'Gilgamesh',cls:'Titan',region:'Sumer',realm:'Babylonian',col:'#3f7bff',hi:'#ffe9a0',size:1.08,gear:'gilgamesh',weapon:'greataxe',judge:true,thr:['toss',{dur:34,rel:13,c:28}],
-  twist:'Land the same move on him three times and it backfires.',throwInfo:'a lobbed axe',artInfo:'a leaping slam',
-  god:{id:'shamash',god:'shamash',name:'Shamash',ult:'The Sun Judges',col:'#ffb52e',hi:'#fff6d0',thr:['toss',{dur:30,rel:10}],throwInfo:'a slow saw of light that breaks guard',artInfo:'a slam that hits harder for every move the rival repeated'}},
- {id:'redhorn',pow:0.92,name:'Red Horn',cls:'Titan',region:'Mississippian North America',realm:'Cahokia',col:'#e0552b',hi:'#ffe2b8',size:1.05,spd:.97,gear:'redhorn',weapon:'warclub',thr:['toss',{dur:22,rel:7,c:14}],
-  twist:'The quickest throw of any Titan.',throwInfo:'an atlatl dart',artInfo:'a chunkey stone that rolls and bounces back',
-  god:{id:'birdman',god:'birdman',name:'Birdman',ult:'Through Three Worlds',col:'#ff7a3d',hi:'#fff0d8',jumps:3,thr:['toss',{dur:26}],throwInfo:'three wing blades',artInfo:'seizes the rival, flies up and dives'}},
- {id:'aurelian',name:'Aurelian',cls:'Titan',region:'Rome',realm:'Roman',unlock:true,col:'#c94fd6',hi:'#ffe08a',size:1.1,spd:.76,pow:1.02,gear:'sol',weapon:'whip',sunrise:true,burning:true,maxPips:1,
-  thr:['thrust',{ext:1,dur:36,a:11,b:17,c:26,r:250,dmg:22,kb:[-15,-3],st:34,fly:false}],
-  twist:'Slowest hero, with one vanish pip, but his power rises like the sun all round.',throwInfo:'a flaming whip that drags rivals in',artInfo:'a burst of fire around him',
-  god:{id:'sol',god:'sol',name:'Sol Invictus',ult:'Unconquered Sun',col:'#ff7a1f',hi:'#ffe9a0',throwInfo:'a whip that leaves burning ground',artInfo:'a chariot charge'}},
- {id:'ram',pow:1.27,name:'Ram',cls:'Caster',region:'Northern India',realm:'Lanka',col:'#38c172',hi:'#fff6cf',gear:'rama',weapon:'bow',archer:true,thr:['toss',{dur:22,rel:7}],
-  twist:'Hold Art to draw his bow: a full draw pierces and knocks down.',throwInfo:'a quick arrow',artInfo:'a bow shot you hold to draw',
-  god:{id:'vishnu',god:'vishnu',name:'Vishnu',ult:'Stride Across the World',col:'#ffb62e',hi:'#fff3c4',archer:false,thr:['toss',{dur:30,rel:10}],throwInfo:'a huge discus that crosses the arena and returns',artInfo:'a wall of sound from his conch'}},
- {id:'sedna',pow:1.08,name:'Sedna',cls:'Caster',region:'Polar North',realm:'Inuit',col:'#7fe3ff',hi:'#f0fcff',gear:'sedna',weapon:'harpoon',hair:true,chill:true,thr:['toss',{dur:22}],
-  twist:'Ice and heavy hits build chill. Three stacks freeze the rival.',throwInfo:'an ice shard',artInfo:'a wave',
-  god:{id:'mother',god:'sedna',name:'Mother of the Sea',ult:'Mother of the Sea',col:'#5fd0ff',hi:'#f0fcff',thr:['toss',{dur:26}],throwInfo:'a charging narwhal',artInfo:'a great wave that freezes where it stops'}},
- {id:'perseus',pow:1.05,name:'Perseus',cls:'Trickster',region:'Mycenaean',realm:'Mycenae',col:'#ff8a5c',hi:'#fff0dc',gear:'perseus',weapon:'harpe',sandals:true,airdash:2,thr:['toss',{dur:24}],
-  twist:'Winged sandals: a second dash in the air.',throwInfo:"Athena's shield, which hangs in the air and returns",artInfo:'a mirror stance that turns an attack back',
-  god:{id:'zeus',god:'zeus',name:'Zeus',ult:'Wrath of Zeus',col:'#ffd21f',hi:'#fffbe0',warp:true,weapon:null,thr:'toss',throwInfo:'a thunderbolt. Throw again to teleport to it, or Dash to appear behind a marked rival',artInfo:'a drop from above'}},
- {id:'hatshepsut',pow:1.17,name:'Hatshepsut',cls:'Trickster',region:'Egypt',realm:'Deir el-Bahri',col:'#14c4ae',hi:'#ffe28a',gear:'hatshepsut',weapon:'khopesh',thr:['toss',{dur:26}],
-  twist:'Unseen, her next strike hits 35% harder.',throwInfo:'incense that lingers and slows',artInfo:'vanish from sight',
-  god:{id:'amun',god:'amun',name:'Amun',ult:'The Hidden One',col:'#23a5e8',hi:'#ffe28a',thr:['toss',{dur:26}],throwInfo:'an unseen wind that waits, then strikes',artInfo:'vanishes and leaves a statue. If the rival hits it, he strikes from behind'}},
+ {id:'gilgamesh',pow:.86,name:'Gilgamesh',cls:'Titan',region:'Sumer',realm:'Uruk',col:'#3f7bff',hi:'#ffe9a0',size:1.08,gear:'gilgamesh',weapon:'greataxe',duo:true,thr:['toss',{dur:26,rel:8,c:20}],
+  twist:'Fights with Enkidu, who joins in at the end of a combo. If Enkidu is knocked out, he is gone for five seconds and Gilgamesh hits 15% harder.',throwInfo:'Enkidu, who charges in and clubs the rival twice. The second blow breaks a guard',artInfo:'a leap from Enkidu\'s hands into a crushing slam',
+  god:{id:'shamash',god:'shamash',ultKey:'sunroad',name:'Shamash',ult:'The Road of the Sun',col:'#ffb52e',hi:'#fff6d0',thr:['toss',{dur:30,rel:10}],hold:'saw',throwInfo:'a slow saw of light that breaks guard',artInfo:'a giant cedar of Lebanon, felled with Enkidu so it crashes down on the rival',heavyInfo:'he draws the saw of light and grinds it down through the rival'}},
+ {id:'ramesses',pow:1.09,name:'Ramesses II',cls:'Striker',region:'Egypt',realm:'Abu Simbel',col:'#d9a520',hi:'#fff0c0',gear:'ramesses',weapon:'kingkhopesh',bowman:true,thr:['toss',{dur:30,rel:11,c:22}],
+  twist:'The charioteer. While driving, Throw fires arrows, Strike leaps off with a slash and Jump hops down.',throwInfo:'two quick arrows',artInfo:'his war chariot, which tramples the rival, then wheels round for a second pass',
+  god:{id:'anubis',god:'anubis',name:'Anubis',bowman:false,ult:'Weighing of the Heart',col:'#14c4ae',hi:'#d8fff6',thr:['toss',{dur:28}],throwInfo:'a sarcophagus that bursts up and shuts the rival inside. They can mash to get out',hold:'soul',artInfo:'three jackals in a line',heavyInfo:'he pulls the soul out of the rival and strikes that, which also costs them belief'}},
+ {id:'hammurabi',pow:1.21,name:'Hammurabi',cls:'Arbiter',region:'Babylon',realm:'Babylon',col:'#3fae7a',hi:'#eafff0',gear:'hammurabi',weapon:'sceptre',eye:true,thr:['toss',{dur:26,rel:9}],
+  twist:'The lawgiver. Break his law and lightning strikes you, and he earns a mark. Each mark makes him hit 7% harder, up to five a round.',throwInfo:'a law stone that bans jumping, then guarding, then dashing. Rivals can smash it',artInfo:'a ghost of the rival, hitting as hard as the last combo he took',
+  god:{id:'marduk',god:'marduk',name:'Marduk',ult:'Fall of Tiamat',col:'#4d7dff',hi:'#e6edff',hold:'winds',thr:['toss',{dur:28,rel:9}],throwInfo:'a law that drops on the rival, and all three can stand at once',artInfo:'his snake-dragon, who charges',heavyInfo:'winds lift the rival into his arrow'}},
+ {id:'tukulti',pow:1.12,name:'Tukulti-Ninurta',cls:'Caster',region:'Assyria',realm:'Ashur',col:'#b03a6e',hi:'#ffe28a',gear:'tukulti',weapon:'banner',troops:true,thr:['toss',{dur:18,rel:3,c:12}],
+  twist:'Commander: his fourth Strike in a row sends out a squad who chase the rival. His heavy is a soldier swinging a mace from low to high.',throwInfo:'three archers who step up and loose a quick volley',artInfo:'a battering ram that breaks guard',
+  god:{id:'ninurta',god:'ninurta',name:'Ninurta',ult:'The Flood-Storm',col:'#c98a2e',hi:'#fff0c4',thr:['toss',{dur:28}],throwInfo:'Sharur, the mace that hunts the rival',hold:'mace',artInfo:'boulders that rain across the arena, nearest first',heavyInfo:'three blows of Sharur that hammer the rival into the ground'}},
+ {id:'baal',pow:.8,name:'Baal',cls:'Special',region:'Canaan',realm:'Ugarit',extra:true,col:'#b87a3a',hi:'#ffe9a0',gear:'baal',weapon:'twinclubs',bronze:true,storm:true,maxPips:4,thr:['toss',{dur:28}],
+  twist:'Unlockable, and far too strong. Shrugs off light attacks as he swings, and his belief fills by itself.',throwInfo:'both clubs, which fly back to him and hit again on the way',artInfo:'a gale that shoves the rival away',
+  god:{id:'baalgod',god:'baal',name:'Baal Unbound',ult:'Rider of the Clouds',col:'#6f8bff',hi:'#fff3c4',thr:['toss',{dur:26}],throwInfo:'a hurled thunderbolt that knocks the rival down',hold:'clap',artInfo:'a lightning spear that falls where the rival stands',heavyInfo:'both clubs slammed together on the rival in a thunderclap'}},
+ {id:'hupasiya',pow:1.24,name:'Hupasiya',cls:'Trickster',region:'Hittite Anatolia',realm:'Hattusa',col:'#a8325a',hi:'#ffe0c4',gear:'hupasiya',weapon:'rope',captor:true,thr:['toss',{dur:26}],
+  twist:'Hits 25% harder on a rival who is roped, drunk or slowed.',throwInfo:'a rope net that holds the rival',artInfo:'a wine jar trap. Rivals who touch it get left and right mixed up',
+  god:{id:'tarhunna',god:'tarhunna',name:'Tarhunna',ult:'The Storm Bulls',col:'#5a9be0',hi:'#fff6cf',thr:['toss',{dur:26}],throwInfo:'a three-pronged thunderbolt that sticks in the ground',hold:'lasso',artInfo:'lightning ropes between the planted bolts',heavyInfo:'a lightning lasso that swings the rival round and slams them'}},
 ];
+// Who is in the trial, in menu order
+const PACKS=[
+ {name:'Near East',ids:['ramesses','gilgamesh','tukulti','hupasiya','hammurabi','baal'],a:'gilgamesh',b:'hammurabi'}
+];
+{const O=PACKS.flatMap(p=>p.ids);F.splice(0,F.length,...F.filter(f=>O.includes(f.id)));F.sort((a,b)=>O.indexOf(a.id)-O.indexOf(b.id))}
 function compile(f){const m={},add=(k,e,x={})=>{m[k]={...makeMove(e,f.tempo),key:k,...x}};
  f.chain.forEach((e,i)=>add('s'+i,e,{idx:i,next:i<f.chain.length-1?'s'+(i+1):null}));f.air.forEach((e,i)=>add('j'+i,e,{idx:i,next:i<f.air.length-1?'j'+(i+1):null}));
- add('launch',f.launch);add('crush',f.crush);add('rush',f.rush,{next:'s1'});add('thr',f.thr,{next:'s0'});m.thr.rel??=6;
+ add('launch',f.launch);add('crush',f.crush);{const[n,o={}]=[].concat(f.chain[f.chain.length-1]);add('heavy',[n,o],{next:'s0'});const h=m.heavy;Object.assign(h,{gb:true,heavy:true,fly:true,dmg:Math.round(h.dmg*1.3),r:h.r+16})}add('rush',f.rush,{next:'s1'});add('thr',f.thr,{next:'s0'});if(f.spearman)add('swr',['Rclaw',{dmg:34,r:104,dur:30}],{next:'s2'});m.thr.rel??=6;if(f.bowman){const h=m.thr;h.keys=[[0,'draw'],[h.rel+8,'draw'],[h.dur,'idle']]}if(f.troops)for(const k of['heavy','crush']){const h=m[k];h.keys=h.keys.map((q,i,A)=>i===A.length-1?q:[q[0],q[1][0]==='w'?'casthi':'cast']);h.ext=true;h.fly=true;h.kb=k==='heavy'?[5,-19]:[4,-15];h.r=Math.max(h.r,132)}
  if(f.chill)for(const k in m)if(m[k].heavy)m[k].chill=1;return m}
-F.forEach((h,i)=>{const f=F[i]={size:1,...CLASSES[h.cls],...h};f.ult=h.god.ult;f.mv=compile(f);f.god={...f,reach:1.22,...h.god,isGod:true};f.god.mv=compile(f.god)});
+F.forEach((h,i)=>{const f=F[i]={size:1,...CLASSES[h.cls],...h};f.ult=h.god.ult;f.last='s'+(f.chain.length-1);f.mv=compile(f);if(f.sword){f.sword={...f.sword,last:'s'+(f.sword.chain.length-1),mv:compile({...f,...f.sword})};f.spear={armor:f.armor,spd:f.spd,last:f.last,mv:f.mv}}f.god={...f,reach:1.22,...h.god,isGod:true};f.god.mv=compile(f.god)});

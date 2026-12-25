@@ -12,13 +12,15 @@ function sfx(n,r=1){if(AC&&!muted&&G.state!=='demo')SFX[n](r)}
 // drum loop
 let beat=0,beatT=0;function music(){if(!AC||muted||G.paused||G.state!=='fight'||G.cine){beatT=0;return}const n=AC.currentTime;if(!beatT)beatT=n+.05;while(beatT<n+.12){const at=beatT-n,b=beat%16;if([0,3,6,8,11,14].includes(b))tone(b%8?92:72,42,.24,.42,'sine',at);if([4,12,13].includes(b))burst(420,1.4,.1,.16,200,'bandpass',at);const m=[0,0,3,0,5,0,3,0,7,0,5,0,3,0,-2,0][b];if(b%2===0&&(beat>>4)%4>1)tone(196*2**(m/12),196*2**(m/12),.2,.07,'triangle',at);beat++;beatT+=.128}}
 
-const pick={a:7,b:1,mode:'cpu',lvl:1};try{Object.assign(pick,JSON.parse(localStorage.pantheonHeroes||'{}'))}catch{}
-if(!F[pick.a])pick.a=0;if(!F[pick.b])pick.b=1;
+const pick={pack:0,seen:{},a:1,b:4,mode:'cpu',lvl:1};try{Object.assign(pick,JSON.parse(localStorage.pantheonTrial||'{}'))}catch{}
+if(!F[pick.a])pick.a=0;if(!F[pick.b])pick.b=1;if(!PACKS[pick.pack])pick.pack=0;
+const packOf=i=>PACKS.findIndex(p=>p.ids.includes(F[i].id)),heroAt=id=>F.findIndex(f=>f.id===id);
+if(packOf(pick.a)!==pick.pack)pick.a=heroAt(PACKS[pick.pack].a);if(packOf(pick.b)!==pick.pack)pick.b=heroAt(PACKS[pick.pack].b);
 const G={state:'demo',mode:'cpu',t:0,tick:0,stop:0,flash:0,shots:[],cine:null,sm:0,impact:0,impT:-99,clock:99,round:1,paused:false,slow:1,a:null,b:null};
 function setup(a,b,state,mode){G.a=new Fighter(F[a],0);G.b=new Fighter(F[b],1);G.mode=mode;G.round=1;round(state)}
 function round(state){for(const f of[G.a,G.b])f.reset();G.state=state;G.t=0;G.clock=99;G.shots=[];G.cine=null;G.stop=0;G.slow=1;G.timeup=false;G.winner=null;parts.length=0;cam.x=0;cam.z=1;for(const f of[G.a,G.b])animate(f)}
 function knockout(w,l){if(G.state==='demo'){round('demo');return}if(G.state!=='fight')return;G.winner=w;G.loser=l;l.set('ko');l.hp=0;if(l.y>=0&&!w.cineEnd)l.y=-2;l.vy=Math.min(l.vy,-8);w.wins++;G.state='ko';G.t=0;G.slow=.25;fx.flash(.8);shake(24);sfx('boom')}
-function timeUp(){const d=G.a.hp-G.b.hp;G.timeup=true;G.state='ko';G.t=0;G.winner=d>0?G.a:d<0?G.b:null;G.loser=d>0?G.b:G.a;if(G.winner)G.winner.wins++;else{G.a.wins++;G.b.wins++}}
+function timeUp(){const d=G.a.hp+G.a.arm-G.b.hp-G.b.arm;G.timeup=true;G.state='ko';G.t=0;G.winner=d>0?G.a:d<0?G.b:null;G.loser=d>0?G.b:G.a;if(G.winner)G.winner.wins++;else{G.a.wins++;G.b.wins++}}
 
 // gamepad rumble
 function rumble(v){if(G.state!=='demo')for(const q of pads())try{q.vibrationActuator?.playEffect('dual-rumble',{duration:140,strongMagnitude:v,weakMagnitude:v*.6})?.catch?.(()=>{})}catch{}}
@@ -30,7 +32,7 @@ function tick(){G.tick++;if(G.impact>0)G.impact--;const{a,b}=G;
   if(G.state==='ko'||G.state==='over'){a.in=blank();b.in=blank();if(G.t===26)G.slow=1;if(G.t>70&&G.winner&&G.winner.st==='free'&&!G.winner.air)G.winner.set('win');
    if(G.state==='ko'&&G.t>200){const m=Math.max(a.wins,b.wins);if(m>=2&&a.wins!==b.wins){G.state='over';G.t=0;$('eh').textContent=(G.mode==='duo'?G.winner===a?'Player 1 wins':'Player 2 wins':G.winner===a?'You win':'You lose')+' '+a.wins+' to '+b.wins;$('end').hidden=false;$('again').focus()}else{G.round++;round('intro');return}}}
   step(a,b);if(!G.cine)step(b,a);if(!G.cine){separate(a,b);stepShots()}
-  if(G.state==='fight'){if(G.mode==='train'){for(const f of[a,b])if(!f.taken&&f.st==='free'&&!(f===a?b:a).combo){f.hp=Math.min(1000,f.hp+12)}a.ki=Math.min(100,a.ki+.35)}else if((G.clock-=1/60)<=0&&!G.cine){G.clock=0;timeUp()}}
+  if(G.state==='fight'){if(G.mode==='train'){for(const f of[a,b])if(!f.taken&&f.st==='free'&&!(f===a?b:a).combo){f.hp=Math.min(1000,f.hp+12);if(f.hp>=1000)f.arm=Math.min(f.armMax,f.arm+6)}a.ki=Math.min(100,a.ki+.35)}else if((G.clock-=1/60)<=0&&!G.cine){G.clock=0;timeUp()}}
  }
  animate(a);animate(b);stepFx();updateCam()}
 
@@ -57,12 +59,12 @@ addEventListener('blur',()=>{down.clear();touch.clear();if(playing()&&G.state===
 document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();touch.add(k)};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>touch.delete(k)});
 
 // menus
-$('kt').innerHTML=[['Move','A / D','A / D','← / →','Left stick'],['Jump (twice in air)','W','W','↑','A'],['Guard','S','S','↓','LT'],['Strike','J','F','J or num 1','X'],['Throw','K','G','K or num 2','B'],['Art (30 belief)','L','H','L or num 3','Y'],['Ultimate (75 belief)','I','T','I or num 5','RT'],['Call on your god (hold)','U','R','U or num 4','LB'],['Dash / vanish','Space','Space','O or num 0','RB'],['Pause','Esc','Esc','Esc','']].map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+$('kt').innerHTML=[['Move','A / D','A / D','← / →','Left stick'],['Jump (twice in air)','W','W','↑','A'],['Guard','S','S','↓','LT'],['Switch sides (up close)','Away + J','Away + F','Away + J','Away + X'],['Strike (hold: heavy)','J','F','J or num 1','X'],['Throw','K','G','K or num 2','B'],['Art (30 belief)','L','H','L or num 3','Y'],['Ultimate (75 belief)','I','T','I or num 5','RT'],['Call on your god (hold)','U','R','U or num 4','LB'],['Dash / vanish','Space','Space','O or num 0','RB'],['Pause','Esc','Esc','Esc','']].map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
 function portrait(c,d){const g=c.getContext('2d'),f=new Fighter(d,0);f.x=0;f.pose=P.idle.slice();f.hip=-52;for(let i=0;i<30;i++){place(f);tails(f)}g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(1.5,0,0,1.5,c.width/2-6,c.height-10);drawFighter(g,f)}
-function build(id,key){$(id).innerHTML=F.map((f,i)=>`<button data-i="${i}" aria-label="${f.name}" title="${f.name}" style="--k:${f.col}"><canvas width="170" height="230" aria-hidden="true"></canvas></button>`).join('');$(id).insertAdjacentHTML('beforeend','<button class="rnd" aria-label="Random fighter" title="Random fighter">?</button>');$(id).lastChild.onclick=()=>{pick[key]=Math.random()*F.length|0;sync()};$(id).querySelectorAll('button[data-i]').forEach((b,i)=>{const c=b.firstChild;c.width=260;c.height=240;c.style.objectFit='contain';portrait(c,F[i]);b.onclick=()=>{pick[key]=i;sync()}})}
-function sync(){for(const[id,k,n]of[['p1','a','i1'],['p2','b','i2']]){$(id).querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===pick[k]));const q=F[pick[k]];$(n.replace('i','n')).innerHTML=`${q.name} <span>${q.cls}, ${q.region}. Awakens into ${q.god.name}</span>`;$(n).innerHTML=`${q.twist} <b>Throw:</b> ${q.throwInfo}. <b>Art:</b> ${q.artInfo}.<br><b>As ${q.god.name}:</b> Throw is ${q.god.throwInfo}. Art ${/^(a|an) /.test(q.god.artInfo)?'is ':''}${q.god.artInfo}.`}
+function build(id,key){$(id).innerHTML=F.map((f,i)=>`<button data-i="${i}" aria-label="${f.name}" title="${f.name}" style="--k:${f.col}"><canvas width="170" height="230" aria-hidden="true"></canvas></button>`).join('');$(id).insertAdjacentHTML('beforeend','<button class="rnd" aria-label="Random fighter" title="Random fighter">?</button>');$(id).lastChild.onclick=()=>{const q=PACKS[pick.pack].ids;pick[key]=heroAt(q[Math.random()*q.length|0]);sync()};$(id).querySelectorAll('button[data-i]').forEach((b,i)=>{const c=b.firstChild;c.width=260;c.height=240;c.style.objectFit='cover';portrait(c,F[i]);b.onclick=()=>{pick[key]=i;sync()}})}
+function sync(){for(const[id,k,n]of[['p1','a','i1'],['p2','b','i2']]){$(id).querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===pick[k]);b.hidden=b.dataset.i!==undefined&&packOf(i)!==pick.pack});const q=F[pick[k]];$(n.replace('i','n')).innerHTML=`${q.name} <span>${q.cls==='Special'?'★ Special':q.cls}, ${q.region}. Awakens into ${q.god.name}</span>`;$(n).innerHTML=`${q.twist} <b>Throw:</b> ${q.throwInfo}. <b>Art:</b> ${q.artInfo}.<br><b>As ${q.god.name}:</b> Throw is ${q.god.throwInfo}. Art ${/^(a|an) /.test(q.god.artInfo)?'is ':''}${q.god.artInfo}.${q.god.heavyInfo?` <b>Hold Strike:</b> ${q.god.heavyInfo}.`:''}`}
  for(const[id,k]of[['mode','mode'],['lvl','lvl']])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(pick[k])));
- $('lvl').style.visibility=pick.mode==='cpu'?'':'hidden';$('l1').textContent=pick.mode==='duo'?'Player 1':'Your hero';$('l2').textContent=pick.mode==='duo'?'Player 2':pick.mode==='train'?'Dummy':'Rival';try{localStorage.pantheonHeroes=JSON.stringify(pick)}catch{}}
+ $('lvl').style.visibility=pick.mode==='cpu'?'':'hidden';$('l1').textContent=pick.mode==='duo'?'Player 1':'Your hero';$('l2').textContent=pick.mode==='duo'?'Player 2':pick.mode==='train'?'Dummy':'Rival';try{localStorage.pantheonTrial=JSON.stringify(pick)}catch{}}
 $('mode').onclick=e=>{if(e.target.dataset.v){pick.mode=e.target.dataset.v;sync()}};$('lvl').onclick=e=>{if(e.target.dataset.v){pick.lvl=+e.target.dataset.v;sync()}};
 const coarse=matchMedia('(pointer:coarse)').matches;
 function fight(){audio();$('menu').hidden=true;$('end').hidden=true;$('touch').hidden=!coarse;$('pz').hidden=!coarse;document.activeElement?.blur();down.clear();setup(pick.a,pick.b,'intro',pick.mode)}
